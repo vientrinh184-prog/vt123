@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Attendance & Tracking</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Boxicons for modern icons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body class="role-field">
+
+<div class="app-container">
+    
+    <!-- Sidebar for HR/Manager (Hidden on Mobile) -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class='bx bx-cube-alt'></i> FieldPro HR
+        </div>
+        
+        <div class="user-profile-mini">
+            <img src="https://ui-avatars.com/api/?name=Admin&background=eff6ff&color=2563eb" alt="Avatar">
+            <div>
+                <div style="font-weight: 600; font-size: 0.95rem;">Nguyễn Văn HR</div>
+                <div style="color: var(--text-muted); font-size: 0.8rem;">Manager</div>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <a class="menu-item active" data-target="view-hr-dashboard">
+                <i class='bx bx-grid-alt'></i> Tổng quan Live
+            </a>
+            <a class="menu-item" data-target="view-hr-timesheet">
+                <i class='bx bx-list-check'></i> Quản lý Chấm công
+            </a>
+            <a class="menu-item" data-target="view-hr-map">
+                <i class='bx bx-map-alt'></i> Phân tuyến (Routing)
+            </a>
+            <a class="menu-item" data-target="view-hr-approval">
+                <i class='bx bx-check-shield'></i> Trung tâm Phê duyệt
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+        
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div style="font-weight: 600; color: var(--primary);">
+                <i class='bx bx-signal-5' style="vertical-align: middle;"></i> 
+                <span id="role-title">Nhân viên Field</span>
+            </div>
+            <div class="role-switcher">
+                <select id="role-select">
+                    <option value="field">Role: Nhân viên Field</option>
+                    <option value="hr">Role: Quản lý HR</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Scrollable Page Content -->
+        <div class="page-content" id="main-content">
+            
+            <!-- VIEW 1: FIELD DASHBOARD -->
+            <div class="view-section active" id="view-dashboard">
+                <div class="page-header">
+                    <h2 class="page-title">Xin chào, Cương! 👋</h2>
+                    <div class="page-subtitle">Ngày làm việc: <span id="current-date"></span></div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class='bx bx-map-pin'></i></div>
+                        <div class="stat-value">3 / 8</div>
+                        <div class="stat-label">Điểm đến hôm nay</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-icon"><i class='bx bx-time-five'></i></div>
+                        <div class="stat-value" id="hours-worked">0h 0m</div>
+                        <div class="stat-label">Thời gian làm việc</div>
+                    </div>
+                </div>
+
+                <div class="checkin-container">
+                    <button class="btn-pulse" id="btn-checkin-out" onclick="window.app.toggleAttendanceView()">
+                        <i class='bx bx-fingerprint'></i>
+                        <span>Chấm Công</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- VIEW 2: SMART ATTENDANCE (CAMERA & MAP) -->
+            <div class="view-section" id="view-attendance">
+                <div class="page-header">
+                    <h2 class="page-title" style="display: flex; align-items:center; gap: 8px;">
+                        <i class='bx bx-left-arrow-alt' style="cursor: pointer; font-size: 1.8rem;" onclick="window.app.switchView('view-dashboard')"></i> 
+                        Xác thực Chấm công
+                    </h2>
+                    <div class="page-subtitle">Quét khuôn mặt & Xác định GPS</div>
+                </div>
+
+                <div class="panel">
+                    <div class="camera-box">
+                        <i class='bx bx-face'></i>
+                        <div class="scan-line"></div>
+                        <div style="position: absolute; bottom: 10px; color: white; font-size: 0.8rem; background: rgba(0,0,0,0.5); padding: 4px 10px; border-radius: 12px;">Đang nhận diện AI...</div>
+                    </div>
+                    <div class="map-placeholder" style="height: 150px; background: url('https://w7.pngwing.com/pngs/421/800/png-transparent-google-maps-location-map-city-google-map-maker-map-angle-city-map-thumbnail.png') center/cover;">
+                        <div style="background: rgba(255,255,255,0.9); padding: 5px 10px; border-radius: 8px; font-size: 0.85rem; color: #10b981; font-weight: bold; transform: translateY(-30px);">
+                            <i class='bx bx-check-circle'></i> Sai lệch: 12m (Hợp lệ)
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 16px; padding: 14px;" id="btn-confirm-checkin">
+                        Xác nhận Check-in
+                    </button>
+                    <div style="text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 12px;">
+                        <i class='bx bx-wifi-off'></i> Chế độ Offline sẵn sàng
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 3: ROUTE & TASK -->
+            <div class="view-section" id="view-tasks">
+                <div class="page-header">
+                    <h2 class="page-title">Lịch trình Hôm nay</h2>
+                    <div class="page-subtitle">Tuyến đường phía Tây - 8 điểm</div>
+                </div>
+
+                <div class="task-list" id="task-list-container">
+                    <!-- Tasks will be injected by JS -->
+                </div>
+            </div>
+
+            <!-- VIEW 4: PROFILE & PAYROLL -->
+            <div class="view-section" id="view-profile">
+                <div class="page-header">
+                    <h2 class="page-title">Cá nhân</h2>
+                    <div class="page-subtitle">Báo cáo & Tiện ích</div>
+                </div>
+                
+                <div class="panel">
+                    <div style="display:flex; align-items:center; gap: 15px; margin-bottom: 20px;">
+                        <img src="https://ui-avatars.com/api/?name=Cuong+Field&background=eff6ff&color=2563eb" style="width:60px; height:60px; border-radius:50%;">
+                        <div>
+                            <h3 style="margin-bottom: 4px;">Ngô Văn Cương</h3>
+                            <div class="badge green">Nhân viên Field</div>
+                        </div>
+                    </div>
+                    <hr style="border:0; border-top: 1px solid var(--border); margin-bottom: 16px;">
+                    <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 12px; cursor: pointer;">
+                        <div><i class='bx bx-receipt' style="color:var(--primary); margin-right: 8px;"></i> E-Payslip (Phiếu lương)</div>
+                        <i class='bx bx-chevron-right'></i>
+                    </div>
+                    <div style="display:flex; justify-content: space-between; align-items: center; cursor: pointer;">
+                        <div><i class='bx bx-calendar-x' style="color:var(--danger); margin-right: 8px;"></i> Xin nghỉ phép / Claim xăng xe</div>
+                        <i class='bx bx-chevron-right'></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 5: HR DASHBOARD (Desktop only) -->
+            <div class="view-section" id="view-hr-dashboard">
+                <div class="page-header">
+                    <h2 class="page-title">Tổng quan Hoạt động (Live)</h2>
+                    <div class="page-subtitle">Dữ liệu được cập nhật theo thời gian thực từ hiện trường.</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">45/50</div>
+                        <div class="stat-label">Nhân sự Đang Online</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-value">82%</div>
+                        <div class="stat-label">Tỷ lệ Viếng thăm kịp KPI</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Cảnh báo Gian lận (Anomaly)</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="panel">
+                        <div class="panel-title">
+                            Bản đồ Hiện trường <span class="badge green">Live</span>
+                        </div>
+                        <div class="map-placeholder" style="height: 350px;">
+                             <img src="https://media.wired.com/photos/59269cd37034dc5f91bec0f1/master/w_2560%2Cc_limit/GoogleMapTA.jpg" class="map-img">
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-title">Nhật ký Check-in gần nhất</div>
+                        <div class="task-list" style="max-height: 350px; overflow-y: auto;">
+                            <div style="font-size: 0.9rem; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+                                <strong style="color: var(--primary);">N. Văn Cương</strong> check-in tại <br>CH Tạp hóa Cô Ba <span style="font-size: 0.75rem; color: var(--text-muted);">vài giây trước</span>
+                            </div>
+                            <div style="font-size: 0.9rem; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+                                <strong style="color: var(--primary);">L. Thị Hoa</strong> check-out tại <br>Đại lý Thành Công <span style="font-size: 0.75rem; color: var(--text-muted);">5 phút trước</span>
+                            </div>
+                            <div style="font-size: 0.9rem; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+                                <strong style="color: var(--danger);">T. Văn Nam</strong> <span class="badge red" style="font-size: 0.6rem;">Cảnh báo</span><br>Tắt GPS khi đang đi field. <span style="font-size: 0.75rem; color: var(--text-muted);">15 phút trước</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+             <!-- VIEW 6: HR TIMESHEET (Approval / Data) -->
+             <div class="view-section" id="view-hr-timesheet">
+                 <div class="page-header">
+                    <h2 class="page-title">Trung tâm Phê duyệt & Chấm công</h2>
+                 </div>
+                 <div class="panel">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nhân viên</th>
+                                    <th>Ngày làm việc</th>
+                                    <th>Trạng thái</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Ngô Văn Cương</strong><br><span style="font-size: 0.8rem; color: var(--text-muted)">NV Field</span></td>
+                                    <td>Hôm nay (08:00 - ??)</td>
+                                    <td><span class="badge green">In-progress</span></td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Trần Văn Nam</strong><br><span style="font-size: 0.8rem; color: var(--text-muted)">NV Field</span></td>
+                                    <td>Hôm nay </td>
+                                    <td><span class="badge red">Nghỉ phép (Xin)</span></td>
+                                    <td><button class="btn btn-primary" style="padding: 5px 10px; font-size:0.8rem;">Duyệt</button></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Lê Thị Hoa</strong><br><span style="font-size: 0.8rem; color: var(--text-muted)">NV Field</span></td>
+                                    <td>Claim xăng xe 500k</td>
+                                    <td><span class="badge yellow">Pending HR</span></td>
+                                    <td>
+                                        <button class="btn btn-primary" style="padding: 5px 10px; font-size:0.8rem;">Duyệt</button>
+                                        <button class="btn" style="padding: 5px 10px; font-size:0.8rem; background:#fee2e2; color:red;">Hủy</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                 </div>
+             </div>
+
+        </div> <!-- End Page Content -->
+
+        <!-- Bottom Navigation for Field Agent (Mobile only) -->
+        <div class="bottom-nav">
+            <div class="nav-item active" data-target="view-dashboard">
+                <i class='bx bx-home-alt'></i>
+                <span>Trang chủ</span>
+            </div>
+            <div class="nav-item" data-target="view-tasks">
+                <i class='bx bx-map-alt'></i>
+                <span>Lịch tuyến</span>
+            </div>
+            <div class="nav-item" data-target="view-profile">
+                <i class='bx bx-user'></i>
+                <span>Cá nhân</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

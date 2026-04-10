@@ -1,0 +1,16 @@
+# Task List
+
+- [/] 1. Cấu trúc ứng dụng cơ bản
+  - [ ] Khởi tạo `index.html` với cấu trúc UI (Sidebar, bottom nav, main content).
+  - [ ] Thêm các thư viện icon (FontAwesome/Boxicons) và Google Fonts (Inter).
+- [ ] 2. Phong cách (CSS)
+  - [ ] Thiết lập CSS Variables cho Light Mode (trắng sáng, xanh chuyên nghiệp).
+  - [ ] Cài đặt Responsive (Mobile & Desktop layouts).
+  - [ ] Style cho các thành phần: Nút Check-in, Cards, Bảng biểu.
+- [ ] 3. Logic & Mock Data (JS)
+  - [ ] Cấu hình dữ liệu giả lập (nhân viên, lịch trình, tọa độ).
+  - [ ] Chức năng chuyển đổi giữa các màn hình (Dashboard, Attendance, Task, Payroll) theo role.
+  - [ ] Xử lý logic Check-in/Check-out (mô phỏng quét mặt/GPS).
+- [ ] 4. Hoàn thiện
+  - [ ] Kiểm tra responsive trên Desktop và Mobile.
+  - [ ] Bổ sung animations mượt mà (ripple effect, modal transition).
